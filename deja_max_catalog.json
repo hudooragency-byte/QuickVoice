@@ -1,0 +1,111 @@
+{
+  "version": "deja-max-2026-12-27",
+  "defaults": {
+    "language": "ar-EG",
+    "timezone": "Africa/Cairo",
+    "stt": {
+      "provider": "deepgram",
+      "model": "nova-3"
+    },
+    "llm": {
+      "provider": "bedrock",
+      "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "fallback_model": ""
+    },
+    "tts": {
+      "provider": "elevenlabs",
+      "model": "eleven_flash_v2_5",
+      "voice": ""
+    }
+  },
+  "languages": [
+    {
+      "id": "ar",
+      "label": "Arabic (General)",
+      "locale": "ar",
+      "sample_text": "مرحباً، كيف يمكنني مساعدتك اليوم؟"
+    },
+    {
+      "id": "ar-EG",
+      "label": "Arabic (Egyptian)",
+      "locale": "ar-EG",
+      "sample_text": "أهلاً بيك، أقدر أساعدك إزاي النهارده؟"
+    },
+    {
+      "id": "ar-SA",
+      "label": "Arabic (Saudi)",
+      "locale": "ar-SA",
+      "sample_text": "هلا، كيف أقدر أساعدك اليوم؟"
+    },
+    {
+      "id": "ar-AE",
+      "label": "Arabic (Emirati)",
+      "locale": "ar-AE",
+      "sample_text": "مرحبا، كيف أقدر أساعدك اليوم؟"
+    }
+  ],
+  "timezones": [
+    "Africa/Cairo",
+    "Asia/Riyadh",
+    "Asia/Dubai",
+    "UTC"
+  ],
+  "stt_models": [
+    {
+      "provider": "deepgram",
+      "id": "nova-3",
+      "label": "Deepgram Nova-3",
+      "languages": [
+        "ar",
+        "ar-EG",
+        "ar-SA",
+        "ar-AE"
+      ],
+      "runtime_model": "nova-3",
+      "runtime_language": "ar",
+      "billing_model": "deepgram/nova-3"
+    }
+  ],
+  "llm_models": [
+    {
+      "provider": "bedrock",
+      "id": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "label": "Amazon Bedrock Claude Haiku 4.5",
+      "runtime_model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "billing_model": "bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "streaming": true
+    }
+  ],
+  "tts_models": [
+    {
+      "provider": "elevenlabs",
+      "id": "eleven_flash_v2_5",
+      "label": "ElevenLabs Flash v2.5",
+      "languages": [
+        "ar",
+        "ar-EG",
+        "ar-SA",
+        "ar-AE"
+      ],
+      "runtime_model": "eleven_flash_v2_5",
+      "billing_model": "elevenlabs/eleven_flash_v2_5"
+    }
+  ],
+  "voices": [
+    {
+      "provider": "elevenlabs",
+      "id": "",
+      "label": "DEJA MAX Voice ID — pending",
+      "languages": [
+        "ar",
+        "ar-EG",
+        "ar-SA",
+        "ar-AE"
+      ],
+      "tts_models": [
+        "eleven_flash_v2_5"
+      ],
+      "runtime_voice": ""
+    }
+  ]
+}
