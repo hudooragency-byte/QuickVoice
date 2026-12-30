@@ -23,6 +23,7 @@ from handlers.call_metadata_collector import CallMetadataCollector, build_metada
 from handlers.calllog_handler import run_call_log_queue_consumer
 from handlers.post_call_webhook_handler import run_post_call_webhook_queue_consumer
 from handlers.config_handler import get_config
+from handlers.deja_max_config import build_deja_max_instructions
 from handlers.finalization_handler import CallFinalizer
 from handlers.livekit_handler import recording_path as build_recording_path, start_recording
 from handlers.live_transcript_publisher import LiveTranscriptPublisher
@@ -177,6 +178,9 @@ def build_agent_instructions(config: dict, call_context: dict | None = None) -> 
             f"\n\nSpeak and respond in {language_name} ({language}), unless the caller "
             "explicitly asks for another language."
         )
+    deja_max_instructions = build_deja_max_instructions(config, language)
+    if deja_max_instructions:
+        instructions += f"\n\n{deja_max_instructions}"
     if config.get("use_rag"):
         instructions += RAG_TOOL_INSTRUCTIONS
     if ivr_navigation_enabled(config, call_context):
