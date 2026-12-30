@@ -5,12 +5,24 @@
   "business": {
     "agency": "DEJA MAX",
     "agency_ar": "ديجا ماكس",
-    "sectors": ["restaurant", "cafe", "clinic"],
-    "regions": ["EG", "SA", "AE"]
+    "sectors": [
+      "restaurant",
+      "cafe",
+      "clinic"
+    ],
+    "regions": [
+      "EG",
+      "SA",
+      "AE"
+    ]
   },
   "locale": {
     "default": "ar-EG",
-    "targets": ["ar-EG", "ar-SA", "ar-AE"],
+    "targets": [
+      "ar-EG",
+      "ar-SA",
+      "ar-AE"
+    ],
     "timezone": "Africa/Cairo"
   },
   "paths": {
@@ -30,5 +42,10 @@
       "tool_failure"
     ]
   },
-  "notes": "Runtime model and voice selection live in the voice catalog (paths.voice_catalog). This file carries identity, locale policy, scenario and persona references only, so provider settings stay in one place."
+  "notes": "Runtime model and voice selection live in the voice catalog (paths.voice_catalog). This file carries identity, locale policy, scenario and persona references only, so provider settings stay in one place.",
+  "tenant": {
+    "tenant_id": "deja-max",
+    "client_scoped": true,
+    "client_config_dir": "apps/ai/config/clients"
+  }
 }

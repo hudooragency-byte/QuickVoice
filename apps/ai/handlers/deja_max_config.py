@@ -89,6 +89,27 @@ def _bundle_root(config: dict[str, Any]) -> Path:
     return Path(config.get("_root") or PROJECT_ROOT)
 
 
+def client_bundle_path(client_id: str, *, root: str | os.PathLike[str] | None = None) -> Path:
+    """Resolve a client-specific bundle without copying the application.
+
+    Every client gets ``<client_config_dir>/<client_id>/agent.json`` and may
+    override persona, scenarios and voice catalog in its own bundle. Missing
+    client bundles fall back to the shared DEJA MAX bundle, so a new client is
+    configuration only, never a fork of the runtime.
+    """
+    base = Path(root or PROJECT_ROOT)
+    shared = base / "apps" / "ai" / "config" / "deja_max" / "agent.json"
+    if not client_id:
+        return shared
+    candidate = base / "apps" / "ai" / "config" / "clients" / client_id / "agent.json"
+    return candidate if candidate.is_file() else shared
+
+
+def tenant_id_for(config: dict[str, Any]) -> str:
+    tenant = config.get("tenant") or {}
+    return str(tenant.get("tenant_id") or "deja-max")
+
+
 def load_persona(config: dict[str, Any]) -> dict[str, Any]:
     relative = (config.get("paths") or {}).get("persona")
     if not relative:
