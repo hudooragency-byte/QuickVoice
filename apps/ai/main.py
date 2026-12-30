@@ -24,6 +24,7 @@ from handlers.calllog_handler import run_call_log_queue_consumer
 from handlers.post_call_webhook_handler import run_post_call_webhook_queue_consumer
 from handlers.config_handler import get_config
 from handlers.deja_max_config import build_deja_max_instructions
+from handlers.deja_max_events import emit_event_background
 from handlers.finalization_handler import CallFinalizer
 from handlers.livekit_handler import recording_path as build_recording_path, start_recording
 from handlers.live_transcript_publisher import LiveTranscriptPublisher
@@ -924,6 +925,12 @@ async def _run_entrypoint(ctx: JobContext):
             await call_finalizer.finalize(ended_at=call_ended_at)
         except Exception as error:
             logger.error("[CALL_LOG] Failed to finalize completed call: {}", redact_sensitive(str(error)))
+        emit_event_background(
+            "call.completed",
+            config,
+            call_context,
+            data={"termination_reason": shutdown_reason},
+        )
 
     def ensure_unified_shutdown() -> asyncio.Task[None]:
         nonlocal unified_shutdown_task
@@ -981,6 +988,12 @@ async def _run_entrypoint(ctx: JobContext):
         on_item=live_transcript_publisher.publish_transcript,
         on_user_activity=lambda: call_limits.record_user_activity("transcript"),
     ).attach(session)
+    emit_event_background(
+        "call.started",
+        config,
+        call_context,
+        data={"direction": call_context.get("direction"), "room": ctx.room.name},
+    )
     system_prompt = build_agent_instructions(config, call_context)
     agent = Assistant(
         system_prompt=system_prompt,
