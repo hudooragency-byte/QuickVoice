@@ -24,7 +24,12 @@ from handlers.calllog_handler import run_call_log_queue_consumer
 from handlers.post_call_webhook_handler import run_post_call_webhook_queue_consumer
 from handlers.config_handler import get_config
 from handlers.deja_max_config import build_deja_max_instructions
-from handlers.deja_max_events import emit_event_background
+from handlers.deja_max_runtime import (
+    emit_agent_error,
+    emit_lifecycle_event,
+    emit_tool_activity,
+    start_deja_max_outbox,
+)
 from handlers.finalization_handler import CallFinalizer
 from handlers.livekit_handler import recording_path as build_recording_path, start_recording
 from handlers.live_transcript_publisher import LiveTranscriptPublisher
@@ -535,11 +540,22 @@ class Assistant(Agent):
             arguments_json: A JSON object string containing the tool arguments.
         """
         arguments = parse_http_tool_arguments(arguments_json)
-        result = await call_http_tool(
+        try:
+            result = await call_http_tool(
+                tool_name=tool_name,
+                arguments=arguments,
+                config=self._config,
+                call_context=self._call_context,
+            )
+        except Exception as error:
+            emit_agent_error(self._config, self._call_context, component="http_tool", error=error)
+            raise
+        emit_tool_activity(
+            self._config,
+            self._call_context,
             tool_name=tool_name,
             arguments=arguments,
-            config=self._config,
-            call_context=self._call_context,
+            result=result if isinstance(result, dict) else None,
         )
         return json.dumps(result.get("data", result), ensure_ascii=False)
 
@@ -582,12 +598,23 @@ class Assistant(Agent):
             arguments = parse_arguments_json(arguments_json)
         except ValueError as error:
             raise ToolError(str(error)) from None
-        result = await call_mcp_tool(
-            connection_id=connection_id,
-            tool_name=tool_name,
+        try:
+            result = await call_mcp_tool(
+                connection_id=connection_id,
+                tool_name=tool_name,
+                arguments=arguments,
+                config=self._config,
+                call_context=self._call_context,
+            )
+        except Exception as error:
+            emit_agent_error(self._config, self._call_context, component="mcp_tool", error=error)
+            raise
+        emit_tool_activity(
+            self._config,
+            self._call_context,
+            tool_name=f"{connection_id}.{tool_name}",
             arguments=arguments,
-            config=self._config,
-            call_context=self._call_context,
+            result=result if isinstance(result, dict) else None,
         )
         return json.dumps(result.get("data", result), ensure_ascii=False)
 
@@ -925,7 +952,7 @@ async def _run_entrypoint(ctx: JobContext):
             await call_finalizer.finalize(ended_at=call_ended_at)
         except Exception as error:
             logger.error("[CALL_LOG] Failed to finalize completed call: {}", redact_sensitive(str(error)))
-        emit_event_background(
+        emit_lifecycle_event(
             "call.completed",
             config,
             call_context,
@@ -988,7 +1015,7 @@ async def _run_entrypoint(ctx: JobContext):
         on_item=live_transcript_publisher.publish_transcript,
         on_user_activity=lambda: call_limits.record_user_activity("transcript"),
     ).attach(session)
-    emit_event_background(
+    emit_lifecycle_event(
         "call.started",
         config,
         call_context,
@@ -1108,6 +1135,7 @@ if __name__ == "__main__":
         )
 
     start_billing_usage_queue_consumer_thread()
+    start_deja_max_outbox()
     start_call_log_queue_consumer_thread()
     start_post_call_webhook_queue_consumer_thread()
     agents.cli.run_app(
