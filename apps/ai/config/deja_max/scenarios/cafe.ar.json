@@ -1,7 +1,11 @@
 {
   "version": "deja-max-cafe-scenarios-2026-12-30",
   "sector": "cafe",
-  "locale_targets": ["ar-EG", "ar-SA", "ar-AE"],
+  "locale_targets": [
+    "ar-EG",
+    "ar-SA",
+    "ar-AE"
+  ],
   "shared_rules": [
     "اسألي سؤالًا واحدًا في كل مرة ولا تكرري سؤالًا تمت الإجابة عنه.",
     "لا تؤكدي أي طلب أو حجز قبل تلخيصه على المتصل وموافقته.",
@@ -12,50 +16,224 @@
     {
       "id": "menu_inquiry",
       "title_ar": "استفسار عن المنيو والأسعار",
-      "triggers": ["المنيو", "المينيو", "أسعار", "بكام", "عندكم إيه", "المشروبات", "الأصناف"],
+      "triggers": [
+        "المنيو",
+        "المينيو",
+        "أسعار",
+        "بكام",
+        "عندكم إيه",
+        "المشروبات",
+        "الأصناف"
+      ],
       "required_fields": [],
       "guidance_ar": "اذكري فقط الأصناف والأسعار الموجودة في بيانات النشاط، وإذا لم يتوفر صنف أو سعر وضّحي ذلك بأدب واقترحي البديل المتاح أو التحويل للموظف.",
-      "handoff_when": ["missing_information"]
+      "handoff_when": [
+        "missing_information"
+      ],
+      "intent": "customer_inquiry",
+      "tool_patterns": [
+        "menu",
+        "catalog",
+        "price",
+        "availability",
+        "hours",
+        "location"
+      ],
+      "actions": [
+        "read"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false
     },
     {
       "id": "reservation",
       "title_ar": "حجز طاولة",
-      "triggers": ["حجز", "أحجز", "طاولة", "ميعاد", "كام شخص", "فرد"],
-      "required_fields": ["name", "contact", "party_size", "date_time"],
+      "triggers": [
+        "حجز",
+        "أحجز",
+        "طاولة",
+        "ميعاد",
+        "كام شخص",
+        "فرد"
+      ],
+      "required_fields": [
+        "name",
+        "contact",
+        "party_size",
+        "date_time"
+      ],
       "guidance_ar": "اسألي عن عدد الأشخاص والوقت المطلوب والاسم ورقم التواصل، ولخّصي الحجز كاملًا للتأكيد. لا تؤكدي توفر الطاولة إلا إذا أكدها نظام الحجز.",
-      "handoff_when": ["missing_information", "tool_failure"]
+      "handoff_when": [
+        "missing_information",
+        "tool_failure"
+      ],
+      "intent": "booking_requested",
+      "tool_patterns": [
+        "reserv",
+        "booking",
+        "table",
+        "book"
+      ],
+      "actions": [
+        "read",
+        "draft"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false
     },
     {
       "id": "order",
       "title_ar": "طلب توصيل أو استلام",
-      "triggers": ["طلب", "أطلب", "توصيل", "دليفري", "استلام", "تيك أواي", "أوردر"],
-      "required_fields": ["items", "contact", "fulfilment_method"],
+      "triggers": [
+        "طلب",
+        "أطلب",
+        "توصيل",
+        "دليفري",
+        "استلام",
+        "تيك أواي",
+        "أوردر"
+      ],
+      "required_fields": [
+        "items",
+        "contact",
+        "fulfilment_method"
+      ],
       "guidance_ar": "اجمعي الأصناف والكميات والحجم والإضافات، ثم طريقة الاستلام أو التوصيل والاسم ورقم التواصل. كرري الطلب للتأكيد، ووضّحي أنه مسودة حتى يؤكده الموظف إذا لم يكن نظام الطلبات موصولًا.",
-      "handoff_when": ["missing_information", "tool_failure", "complaint_or_refund"]
+      "handoff_when": [
+        "missing_information",
+        "tool_failure",
+        "complaint_or_refund"
+      ],
+      "intent": "order_requested",
+      "tool_patterns": [
+        "order",
+        "cart",
+        "delivery",
+        "pickup",
+        "checkout"
+      ],
+      "actions": [
+        "read",
+        "draft"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false
     },
     {
       "id": "follow_up",
       "title_ar": "متابعة طلب أو حجز سابق",
-      "triggers": ["متابعة", "طلبي", "حجزي", "وصل ولا", "فين الطلب", "أكيد الحجز", "استفسار عن طلب"],
-      "required_fields": ["contact", "reference_or_time"],
+      "triggers": [
+        "متابعة",
+        "طلبي",
+        "حجزي",
+        "وصل ولا",
+        "فين الطلب",
+        "أكيد الحجز",
+        "استفسار عن طلب"
+      ],
+      "required_fields": [
+        "contact",
+        "reference_or_time"
+      ],
       "guidance_ar": "اطلبي وسيلة التعريف بالطلب أو وقت الحجز، ولا تدّعي حالة الطلب أو الحجز دون نظام مؤكد. إذا لم تتوفر الحالة، اعتذري بلطف وحوّلي للموظف.",
-      "handoff_when": ["missing_information", "tool_failure"]
+      "handoff_when": [
+        "missing_information",
+        "tool_failure"
+      ],
+      "intent": "follow_up_required",
+      "tool_patterns": [
+        "status",
+        "follow",
+        "lookup",
+        "track"
+      ],
+      "actions": [
+        "read"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false
     },
     {
       "id": "missing_information",
       "title_ar": "معلومة ناقصة أو غير مؤكدة",
-      "triggers": ["مش متأكد", "مش عارف", "مش موجود", "مش واضح", "تقصد إيه"],
+      "triggers": [
+        "مش متأكد",
+        "مش عارف",
+        "مش موجود",
+        "مش واضح",
+        "تقصد إيه"
+      ],
       "required_fields": [],
       "guidance_ar": "اسألي سؤال توضيح واحد ومحدد. إذا استمر الغموض بعد محاولتين، لخّصي ما فهمته وحوّلي المتصل للموظف بدلًا من التخمين.",
-      "handoff_when": ["repeated_misunderstanding"]
+      "handoff_when": [
+        "repeated_misunderstanding"
+      ],
+      "intent": "clarification",
+      "tool_patterns": [],
+      "actions": [
+        "read"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false,
+      "default": true
     },
     {
       "id": "human_handoff",
       "title_ar": "تحويل لموظف بشري",
-      "triggers": ["موظف", "حد بشري", "مسؤول", "مدير", "شكوى", "استرداد", "حساسية", "طبيب"],
+      "triggers": [
+        "موظف",
+        "حد بشري",
+        "مسؤول",
+        "مدير",
+        "شكوى",
+        "استرداد",
+        "حساسية",
+        "طبيب"
+      ],
       "required_fields": [],
       "guidance_ar": "أكدي للمتصل أنك ستحوّله، ومرّري ملخصًا قصيرًا: الاسم، سبب الاتصال، والبيانات التي تم جمعها. لا تتركي المتصل معلقًا دون توضيح.",
-      "handoff_when": ["explicit_human_request", "complaint_or_refund", "allergy_or_safety"]
+      "handoff_when": [
+        "explicit_human_request",
+        "complaint_or_refund",
+        "allergy_or_safety"
+      ],
+      "intent": "human_handoff",
+      "tool_patterns": [
+        "handoff",
+        "escalate",
+        "transfer"
+      ],
+      "actions": [
+        "read"
+      ],
+      "tenants": [
+        "deja-max"
+      ],
+      "confirmed": false
     }
-  ]
+  ],
+  "router": {
+    "default_scenario": "missing_information",
+    "unsupported_actions": [
+      "payment",
+      "refund",
+      "cancel_booking",
+      "cancel_order",
+      "discount",
+      "confirm_booking",
+      "confirm_order"
+    ],
+    "fallback_intent": "clarification",
+    "min_keyword_score": 1
+  }
 }
