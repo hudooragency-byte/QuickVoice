@@ -1,0 +1,34 @@
+{
+  "version": "deja-max-agent-2026-12-30",
+  "agent_id": "deja-max-salma",
+  "display_name": "SALMA — DEJA MAX Voice Receptionist",
+  "business": {
+    "agency": "DEJA MAX",
+    "agency_ar": "ديجا ماكس",
+    "sectors": ["restaurant", "cafe", "clinic"],
+    "regions": ["EG", "SA", "AE"]
+  },
+  "locale": {
+    "default": "ar-EG",
+    "targets": ["ar-EG", "ar-SA", "ar-AE"],
+    "timezone": "Africa/Cairo"
+  },
+  "paths": {
+    "voice_catalog": "deja_max_catalog.json",
+    "persona": "apps/ai/config/deja_max/persona/salma.ar.md",
+    "scenarios": "apps/ai/config/deja_max/scenarios/cafe.ar.json"
+  },
+  "handoff": {
+    "enabled": true,
+    "requires_agent_name": true,
+    "triggers": [
+      "missing_information",
+      "complaint_or_refund",
+      "allergy_or_safety",
+      "explicit_human_request",
+      "repeated_misunderstanding",
+      "tool_failure"
+    ]
+  },
+  "notes": "Runtime model and voice selection live in the voice catalog (paths.voice_catalog). This file carries identity, locale policy, scenario and persona references only, so provider settings stay in one place."
+}
