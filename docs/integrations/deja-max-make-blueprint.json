@@ -1,0 +1,56 @@
+{
+  "name": "DEJA MAX - QuickVoice Webhook Integration Test",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": { "hook": "REPLACE_WITH_YOUR_CUSTOM_WEBHOOK_ID", "maxResults": 1 },
+      "mapper": {},
+      "metadata": { "designer": { "x": 0, "y": 0 }, "restore": {}, "parameters": [ { "name": "hook", "type": "hook:gateway-webhook", "label": "Webhook", "required": true } ], "interface": [ { "name": "event_id", "type": "text" }, { "name": "event_type", "type": "text" }, { "name": "occurred_at", "type": "text" }, { "name": "tenant_id", "type": "text" }, { "name": "agent_id", "type": "text" }, { "name": "call_id", "type": "text" }, { "name": "data", "type": "collection" } ] }
+    },
+    {
+      "id": 2,
+      "module": "datastore:getRecord",
+      "version": 1,
+      "parameters": { "datastore": "REPLACE_WITH_YOUR_DATA_STORE_ID", "key": "{{1.event_id}}" },
+      "mapper": {},
+      "metadata": { "designer": { "x": 300, "y": 0 }, "restore": {}, "parameters": [ { "name": "datastore", "type": "datastore", "label": "Data store", "required": true }, { "name": "key", "type": "text", "label": "Key", "required": true } ] }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": { "designer": { "x": 600, "y": 0 }, "restore": {} },
+      "routes": [
+        { "flow": [ { "id": 4, "module": "builtin:BasicFeeder", "version": 1, "parameters": {}, "mapper": {}, "metadata": { "designer": { "x": 900, "y": -150 }, "restore": {} } } ], "filter": { "name": "new event", "conditions": [ { "a": "{{2.record}}", "b": "", "o": "text:equal" } ] } },
+        { "flow": [ { "id": 5, "module": "builtin:BasicFeeder", "version": 1, "parameters": {}, "mapper": {}, "metadata": { "designer": { "x": 900, "y": 150 }, "restore": {} } } ], "filter": { "name": "duplicate event", "conditions": [ { "a": "{{2.record}}", "b": "", "o": "text:notequal" } ] } }
+      ]
+    },
+    {
+      "id": 6,
+      "module": "datastore:addRecord",
+      "version": 1,
+      "parameters": { "datastore": "REPLACE_WITH_YOUR_DATA_STORE_ID", "data": { "event_id": "{{1.event_id}}", "event_type": "{{1.event_type}}", "occurred_at": "{{1.occurred_at}}", "tenant_id": "{{1.tenant_id}}", "call_id": "{{1.call_id}}", "received_at": "{{now}}" } },
+      "mapper": {},
+      "metadata": { "designer": { "x": 1200, "y": -150 }, "restore": {}, "parameters": [ { "name": "datastore", "type": "datastore", "label": "Data store", "required": true }, { "name": "data", "type": "collection", "label": "Record", "required": true } ] }
+    },
+    {
+      "id": 7,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": { "status": 200, "contentType": "application/json", "body": "{\"accepted\":true}" },
+      "mapper": {},
+      "metadata": { "designer": { "x": 1500, "y": 0 }, "restore": {}, "parameters": [ { "name": "status", "type": "number", "label": "Status" }, { "name": "contentType", "type": "text", "label": "Content type" }, { "name": "body", "type": "text", "label": "Body" } ] }
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "scenario": { "roundtrips": 1, "maxErrors": 3, "autoCommit": true, "autoCommitTriggerLast": true, "sequential": false, "confidential": false, "dataloss": false, "dlq": false, "freshVariables": false },
+    "designer": { "orphans": [] },
+    "zone": "REPLACE_WITH_YOUR_MAKE_ZONE",
+    "notes": "Template only. It has never been imported into a Make account from this repository. Replace the hook id, data store id and zone, and map the Custom Webhook data structure by sending the test payload once."
+  }
+}
